@@ -61,19 +61,20 @@ const OYUNLAR=[
  const git=i=>{v.i=(i+h.length)%h.length;this.ciz(e,v);harfSoyle(h[v.i])};
  $('#kart').onclick=()=>harfSoyle(x);$('#onc').onclick=()=>git(v.i-1);$('#snr').onclick=()=>{git(v.i+1);$('#snr').focus()};e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>git(+b.dataset.i))}},
 {id:'harf-yazma',ad:'Harf Yazma',acik:'Harfin üzerinden parmağınla geç.',renk:'#1B57C4',
- sahne:'<svg width="150" height="120" viewBox="0 0 150 120" fill="none" aria-hidden="true"><path d="M0 30h150M0 95h150" stroke="#fff" stroke-width="2"/><circle cx="66" cy="66" r="28" stroke="#8fb2f5" stroke-width="13"/><path d="M95 37v58" stroke="#8fb2f5" stroke-width="13"/><path d="M92 52a30 30 0 10-8 36" stroke="#FFC72C" stroke-width="9" stroke-linecap="round"/></svg>',
- hazirla:()=>({i:0,b:false}),ciz(e,v){const h=harfler(),x=h[v.i%=h.length];
- e.innerHTML=`<p class="yonerge">${v.b?buyuk(x):x} harfinin üzerinden geç.</p><div class="defter"><canvas id="alt" aria-hidden="true"></canvas><canvas id="cz" aria-label="Yazı alanı"></canvas></div>
- <div class="sira"><button class="dugme acik" type="button" id="sil">Temizle</button><button class="dugme acik" type="button" id="bk">${v.b?'Küçük harf':'Büyük harf'}</button><button class="dugme" type="button" id="snr">Sonraki harf</button></div>`;
- const a=$('#alt'),c=$('#cz'),w=c.clientWidth,y=c.clientHeight,r=Math.min(devicePixelRatio||1,2);for(const k of[a,c]){k.width=w*r;k.height=y*r;k.getContext('2d').scale(r,r)}
- const p=a.getContext('2d'),t=tur;const zemin=()=>{if(t!==tur||!a.isConnected)return;p.clearRect(0,0,w,y);const s=y*.56,tb=y*.67;p.font=`400 ${s}px Andika,sans-serif`;
-  const xb=p.measureText('x').actualBoundingBoxAscent,ub=p.measureText('H').actualBoundingBoxAscent;p.strokeStyle='#9db9ee';p.lineWidth=2;for(const q of[tb,tb-xb,tb-ub,tb+ub-xb]){p.beginPath();p.moveTo(0,q);p.lineTo(w,q);p.stroke()}
-  p.fillStyle='#c9cede';p.textAlign='center';p.fillText(v.b?buyuk(x):x,w/2,tb)};zemin();document.fonts?.load('400 40px Andika','aşğ').then(zemin).catch(()=>{});
- const g=c.getContext('2d');g.strokeStyle='#D93A2B';g.fillStyle='#D93A2B';g.lineWidth=Math.max(9,y*.035);g.lineCap=g.lineJoin='round';let s=null;
+ sahne:`<svg width="170" height="118" viewBox="-10 -12 170 136" aria-hidden="true"><rect x="-10" y="-12" width="170" height="136" rx="14" fill="#fff"/>${yaziSatiri(-10,170)}${harfCizgi('A',8,'#1D2350')}${harfCizgi('a',100,'#D93A2B')}</svg>`,
+ hazirla:()=>({i:0,b:false}),ciz(e,v){const h=harfler(),x=h[v.i%=h.length],H=v.b&&x!=='ğ'?buyuk(x):v.b?'Ğ':x,ds=HARF[H].slice(1),x0=145-HARF[H][0]/2;
+ let sn=[];const no=ds.map((d,i)=>{let[,a,b]=d.match(/^M(-?[\d.]+) (-?[\d.]+)/).map(Number);while(sn.some(s=>Math.hypot(s[0]-a,s[1]-b)<13))a+=13;sn.push([a,b]);return`<g transform="translate(${x0+a} ${b})"><circle r="5.6" fill="#24743a"/><text y="2.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="sans-serif">${i+1}</text></g>`}).join('');
+ e.innerHTML=`<p class="yonerge">${H} harfinin üzerinden geç. Yeşil noktadan başla.</p><div class="defter"><svg viewBox="0 -45 290 200" aria-hidden="true">${yaziSatiri(0,290)}${harfCizgi(H,x0,'#c3c8da')}<g id="goster"></g>${no}</svg><canvas id="cz" aria-label="Yazı alanı"></canvas></div>
+ <div class="sira"><button class="dugme acik" type="button" id="nasil">Nasıl yazılır?</button><button class="dugme acik" type="button" id="sil">Temizle</button><button class="dugme acik" type="button" id="bk">${v.b?'Küçük harf':'Büyük harf'}</button><button class="dugme" type="button" id="snr">Sonraki harf</button></div>`;
+ const c=$('#cz'),w=c.clientWidth,y=c.clientHeight,r=Math.min(devicePixelRatio||1,2);c.width=w*r;c.height=y*r;
+ const g=c.getContext('2d');g.scale(r,r);g.strokeStyle=g.fillStyle='#D93A2B';g.lineWidth=y*.045;g.lineCap=g.lineJoin='round';let s=null;const sil=()=>g.clearRect(0,0,w,y);
  const yer=z=>{const b=c.getBoundingClientRect();return[z.clientX-b.left,z.clientY-b.top]};
  c.onpointerdown=z=>{try{c.setPointerCapture(z.pointerId)}catch{}s=yer(z);g.beginPath();g.arc(...s,g.lineWidth/2,0,7);g.fill()};
  c.onpointermove=z=>{if(!s)return;const n=yer(z);g.beginPath();g.moveTo(...s);g.lineTo(...n);g.stroke();s=n};c.onpointerup=c.onpointercancel=()=>s=null;
- $('#sil').onclick=()=>g.clearRect(0,0,w,y);$('#bk').onclick=()=>{v.b=!v.b;this.ciz(e,v)};$('#snr').onclick=()=>{v.i++;tin(true);this.ciz(e,v)}}},
+ /* çizgileri yazım yönünde sırayla gösterir */
+ $('#nasil').onclick=()=>{sil();const k=$('#goster');k.innerHTML=harfCizgi(H,x0,'#1B57C4');let t=0;const ps=[...k.querySelectorAll('path')];ps.forEach(p=>{const u=p.getTotalLength(),ms=Math.max(260,u*9);p.style.strokeDasharray=u+' 999';p.style.strokeDashoffset=u;p.style.visibility='hidden';
+  const a=p.animate([{strokeDashoffset:u,visibility:'visible'},{strokeDashoffset:0,visibility:'visible'}],{duration:ms,delay:t,fill:'forwards',easing:'ease-in-out'});t+=ms+250;if(p===ps.at(-1))a.onfinish=()=>sonra(()=>{if(k.contains(p))k.innerHTML=''},900)})};
+ $('#sil').onclick=sil;$('#bk').onclick=()=>{v.b=!v.b;this.ciz(e,v)};$('#snr').onclick=()=>{v.i++;tin(true);this.ciz(e,v)}}},
 {id:'harf-avi',ad:'Harf Avı',acik:'Aynı harfin hepsini bul.',renk:'#0A7D78',turlu:1,
  sahne:'<i class="kare">n</i><i class="kare sari">a</i><i class="kare sari">A</i>',
  hazirla:()=>karis([...GRUPLAR[grup].harf,...harfler()].filter((x,i,a)=>a.indexOf(x)===i)).slice(0,6),
