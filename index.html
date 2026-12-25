@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zülfiye Öğretmen</title>
+<meta name="claude:search" content="Türkçe ilk okuma yazma sitesi. 1. sınıf öğrencileri harf treninden harfleri dinler; harf, hece ve kelime oyunları oynar; öğretmenin eklediği materyallere ulaşır. Sarı zeminli, renkli harf treni çizimli, çocuklara uygun oyun sayfası.">
+<meta name="description" content="Zülfiye Aydın'ın hazırladığı 1. sınıf harf, hece ve kelime oyunları ile okuma yazma materyalleri.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFC72C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D93A2B'/%3E%3Ctext x='16' y='24' font-size='24' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'%3Ez%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;800&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<div id="ana">
+<header class="ust">
+  <a class="marka" href="#basla"><b>Zülfiye Öğretmen</b><span>Hazırlayan: Zülfiye Aydın</span></a>
+  <nav aria-label="Ana menü"><a href="#oyunlar">Oyunlar</a><a href="#materyaller">Materyaller</a><a href="#hakkinda">Hakkında</a></nav>
+</header>
+<main id="icerik">
+<section class="kahraman" id="basla">
+  <div class="kahraman-ic">
+    <div class="soz">
+      <h1>Harf treni kalkıyor, okumaya gidiyoruz!</h1>
+      <p>1. sınıflar için harf, hece ve kelime oyunları. Trenden bir harfe dokun, dinle ve oyna.</p>
+      <a class="dugme" href="#oyunlar">Oyunları aç</a>
+    </div>
+    <button class="harf-karti" id="harfKarti" type="button" aria-live="polite"></button>
+  </div>
+  <div class="manzara"><div class="ray"><div class="tren" id="tren"></div></div></div>
+</section>
+<section class="bant" id="oyunlar">
+  <div class="ic">
+    <div class="bas"><h2>Oyunlar</h2><p>Hangi harfleri öğrendin? Vagonunu seç, oyunlar yalnızca bildiğin harflerle gelsin.</p></div>
+    <div class="gruplar" id="gruplar" role="group" aria-label="Öğrenilen harf grubu"></div>
+    <div class="oyun-izgara" id="oyunIzgara"></div>
+  </div>
+</section>
+<section class="bant materyal-bant" id="materyaller">
+  <div class="ic">
+    <div class="bas"><h2>Materyaller</h2><p>Çalışma kâğıtları, sunular, videolar ve yeni oyunlar.</p></div>
+    <div class="arac"><div class="suzgec" id="suzgec" role="group" aria-label="Materyal türü"></div>
+    <label class="ara"><span class="gizli">Materyal ara</span><input id="ara" type="search" placeholder="Materyal ara"></label></div>
+    <div class="mat-izgara" id="matIzgara"></div>
+  </div>
+</section>
+<section class="bant hakkinda" id="hakkinda">
+  <div class="ic iki">
+    <div><h2>Hakkında</h2>
+    <p>Bu sitedeki oyunları ve materyalleri Zülfiye Aydın, ilk okuma yazma öğrenen çocuklar için hazırlıyor. Hepsi ücretsizdir, reklam ve üyelik yoktur.</p></div>
+    <div><h3>Öğretmenler ve veliler için</h3>
+    <p>Harfler, Maarif Modeli'nin ses grubu sırasıyla ilerler. Oyunlar akıllı tahtada, tablette ve telefonda çalışır. Oyun içindeki tam ekran düğmesi akıllı tahta için uygundur.</p></div>
+  </div>
+</section>
+</main>
+<footer><div class="ic"><b>Zülfiye Aydın</b><span>Harf, hece ve kelime oyunları</span><a href="yonetim.html" id="yonetimBag">Öğretmen girişi</a></div></footer>
+</div>
+<div id="oyunEkrani" hidden></div>
+<script src="veri.js"></script><script src="oyunlar.js"></script><script src="site.js"></script>
+</body>
+</html>

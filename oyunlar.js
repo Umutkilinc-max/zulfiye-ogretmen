@@ -1,0 +1,118 @@
+const $=s=>document.querySelector(s);
+const kac=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const karis=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rast=a=>a[Math.random()*a.length|0];
+const sakla=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+const IK={ses:'<path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path d="M17 8.5a5 5 0 010 7M19.5 6a9 9 0 010 12"/>',sessiz:'<path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/>',geri:'<path d="M14 5l-7 7 7 7"/>',tam:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',yildiz:'<path fill="currentColor" d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.4l-5.9 3.4 1.3-6.7L2.5 9.500l6.6-.8z"/>'};
+const ik=(n,b=26)=>`<svg width="${b}" height="${b}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IK[n]}</svg>`;
+/* ses */
+let sessiz=sakla('sessiz')==='1',trSes=null,actx;
+const sesBul=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^tr/i.test(v.lang));trSes=v.find(x=>/natural|google/i.test(x.name))||v[0]||null}catch{}};
+sesBul();try{speechSynthesis.addEventListener('voiceschanged',sesBul)}catch{}
+function soyle(m){if(sessiz)return;try{sesBul();if(!trSes)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m);u.lang='tr-TR';u.voice=trSes;u.rate=.8;speechSynthesis.speak(u)}catch{}}
+function tin(iyi){if(sessiz)return;try{actx??=new (window.AudioContext||webkitAudioContext)();(iyi?[523,784]:[220]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.24)})}catch{}}
+/* Ünsüz tek başına "te, ke" diye okunmasın diye örnek kelime söylenir. */
+const ornek=h=>{const [a,s]=ORNEK[h].split(' ');return{k:a.replaceAll('-',''),simge:s}};
+const harfSoyle=h=>soyle(UNLU.includes(h)?h+', '+ornek(h).k:ornek(h).k);
+/* içerik seçimi */
+let grup=Math.min(4,Math.max(0,+(sakla('grup')??0)||0)),kelimeler=KELIMELER;
+const harfler=()=>GRUPLAR.slice(0,grup+1).flatMap(g=>g.harf);
+function kelimeSec(n){const h=karis(kelimeler.filter(k=>k.grup<=grup&&(k.simge||k.resim))),yeni=h.filter(k=>k.grup===grup),c=yeni.slice(0,Math.ceil(n*.6));return karis([...c,...h.filter(k=>!c.includes(k))].slice(0,n))}
+const farkli=(liste,n,haric)=>karis([...new Set(liste)].filter(x=>x!==haric)).slice(0,n);
+function heceler(){const h=harfler(),u=h.filter(x=>UNLU.includes(x)),z=h.filter(x=>!UNLU.includes(x));return z.flatMap(s=>u.flatMap(v=>s==='ğ'||s==='j'?[v+s]:[s+v,v+s]))}
+const resim=k=>k.resim?`<img src="${kac(k.resim)}" alt="">`:`<span aria-hidden="true">${kac(k.simge)}</span>`;
+const dinle='<button type="button" class="dugme acik" data-dinle>'+ik('ses')+'Dinle</button>';
+
+/* oyun motoru */
+let tur=0;
+const O={el:null,no:0,toplam:0,hata:0,temiz:true,oyun:null};
+const sonra=(f,ms)=>{const t=tur;setTimeout(()=>t===tur&&f(),ms)};
+function oyunAc(o){
+ tur++;O.oyun=o;O.no=O.hata=0;O.temiz=true;
+ const e=$('#oyunEkrani');e.hidden=false;$('#ana').hidden=true;e.style.setProperty('--g',o.renk);document.title=o.ad+' | Zülfiye Öğretmen';
+ e.innerHTML=`<div class="oyun-ust"><a href="#oyunlar" aria-label="Oyunlara dön">${ik('geri')}</a><h2 tabindex="-1">${o.ad}</h2>
+ <select id="oyunGrup" aria-label="Harf grubu">${GRUPLAR.map((g,i)=>`<option value="${i}"${i===grup?' selected':''}>${i?'+ ':''}${g.ad}</option>`).join('')}</select>
+ <button type="button" id="sesDugme"></button><button type="button" id="tamEkran" aria-label="Tam ekran">${ik('tam')}</button></div>
+ <div class="ilerle" id="ilerle" aria-hidden="true"></div><main class="oyun-alan" id="alan"></main><div class="gizli" role="status" id="duyuru"></div>`;
+ const sd=$('#sesDugme'),ciz=()=>{sd.innerHTML=ik(sessiz?'sessiz':'ses');sd.setAttribute('aria-label',sessiz?'Sesi aç':'Sesi kapat')};ciz();
+ sd.onclick=()=>{sessiz=!sessiz;sakla('sessiz',sessiz?'1':'0');if(sessiz)try{speechSynthesis.cancel()}catch{}ciz()};
+ $('#oyunGrup').onchange=x=>{grupSec(+x.target.value);oyunAc(o)};
+ const tam=$('#tamEkran');if(!document.fullscreenEnabled)tam.hidden=true;
+ tam.onclick=()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{});
+ O.el=$('#alan');scrollTo(0,0);e.querySelector('h2').focus({preventScroll:true});
+ O.veri=o.hazirla?o.hazirla():null;O.toplam=o.turlu?O.veri.length:0;yeniTur();
+}
+function yeniTur(){O.temiz=true;$('#ilerle').innerHTML=Array.from({length:O.toplam},(_,i)=>`<i class="${i<O.no?'dolu':''}"></i>`).join('');O.oyun.ciz(O.el,O.turVeri=O.toplam?O.veri[O.no]:O.veri)}
+const duyur=m=>{const d=$('#duyuru');if(d)d.textContent=m};
+function yanlis(b){tin(false);if(O.temiz){O.hata++;O.temiz=false}b.classList.remove('yanlis');void b.offsetWidth;b.classList.add('yanlis');duyur('Tekrar dene')}
+function bitti(ms=1300){duyur('Doğru');sonra(()=>{O.no++;O.no<O.toplam?yeniTur():sonuc(O.toplam-O.hata,O.toplam)},ms)}
+function sonuc(d,t){const y=d>=t*.9?3:d>=t*.6?2:1;$('#ilerle').innerHTML='';
+ O.el.innerHTML=`<div class="sonuc"><h3>${['','Güzel deneme!','Çok iyi!','Harika!'][y]}</h3><div class="yildizlar" role="img" aria-label="${y} yıldız">${[1,2,3].map(i=>`<span class="${i>y?'sonuk':''}">${ik('yildiz',84)}</span>`).join('')}</div><p class="yonerge" style="margin:16px auto 24px">${t} sorudan ${d} tanesini ilk denemede bildin.</p>
+ <div class="sira"><button class="dugme" type="button" id="yine">Yeniden oyna</button><a class="dugme acik" href="#oyunlar">Başka oyun seç</a></div></div>`;
+ tin(true);soyle(['','Güzel deneme','Çok iyi','Harika'][y]);$('#yine').onclick=()=>oyunAc(O.oyun);$('#yine').focus()}
+const secenek=(e,dogru,ok)=>e.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(O.kilit===tur+'-'+O.no)return;if(b.dataset.s===dogru){O.kilit=tur+'-'+O.no;b.classList.add('dogru');tin(true);ok(b);bitti()}else yanlis(b)});
+
+const OYUNLAR=[
+{id:'harf-kartlari',ad:'Harf Kartları',acik:'Karta dokun, harfi ve kelimesini dinle.',renk:'#D93A2B',genis:1,
+ sahne:'<i class="kare">Aa</i><i class="kare sari">👩</i><i class="kare">Ee</i><i class="kare sari">🍎</i>',
+ hazirla:()=>({i:0}),ciz(e,v){const h=harfler(),x=h[v.i%=h.length],o=ornek(x);
+ e.innerHTML=`<button type="button" class="kart" id="kart"><span class="iri">${x==='ğ'?'':buyuk(x)+' '}${x}</span><span class="alt">${o.simge} ${o.k}</span></button><div class="sira"><button class="dugme acik" type="button" id="onc">Önceki</button><button class="dugme" type="button" id="snr">Sonraki</button></div>
+ <div class="sira kucuk">${h.map((y,i)=>`<button type="button" class="tas ${i===v.i?'secili':''}" data-i="${i}" aria-label="${y} harfi">${y}</button>`).join('')}</div>`;
+ const git=i=>{v.i=(i+h.length)%h.length;this.ciz(e,v);harfSoyle(h[v.i])};
+ $('#kart').onclick=()=>harfSoyle(x);$('#onc').onclick=()=>git(v.i-1);$('#snr').onclick=()=>{git(v.i+1);$('#snr').focus()};e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>git(+b.dataset.i))}},
+{id:'harf-yazma',ad:'Harf Yazma',acik:'Harfin üzerinden parmağınla geç.',renk:'#1B57C4',
+ sahne:'<svg width="150" height="120" viewBox="0 0 150 120" fill="none" aria-hidden="true"><path d="M0 30h150M0 95h150" stroke="#fff" stroke-width="2"/><circle cx="66" cy="66" r="28" stroke="#8fb2f5" stroke-width="13"/><path d="M95 37v58" stroke="#8fb2f5" stroke-width="13"/><path d="M92 52a30 30 0 10-8 36" stroke="#FFC72C" stroke-width="9" stroke-linecap="round"/></svg>',
+ hazirla:()=>({i:0,b:false}),ciz(e,v){const h=harfler(),x=h[v.i%=h.length];
+ e.innerHTML=`<p class="yonerge">${v.b?buyuk(x):x} harfinin üzerinden geç.</p><div class="defter"><canvas id="alt" aria-hidden="true"></canvas><canvas id="cz" aria-label="Yazı alanı"></canvas></div>
+ <div class="sira"><button class="dugme acik" type="button" id="sil">Temizle</button><button class="dugme acik" type="button" id="bk">${v.b?'Küçük harf':'Büyük harf'}</button><button class="dugme" type="button" id="snr">Sonraki harf</button></div>`;
+ const a=$('#alt'),c=$('#cz'),w=c.clientWidth,y=c.clientHeight,r=Math.min(devicePixelRatio||1,2);for(const k of[a,c]){k.width=w*r;k.height=y*r;k.getContext('2d').scale(r,r)}
+ const p=a.getContext('2d'),t=tur;const zemin=()=>{if(t!==tur||!a.isConnected)return;p.clearRect(0,0,w,y);const s=y*.56,tb=y*.67;p.font=`400 ${s}px Andika,sans-serif`;
+  const xb=p.measureText('x').actualBoundingBoxAscent,ub=p.measureText('H').actualBoundingBoxAscent;p.strokeStyle='#9db9ee';p.lineWidth=2;for(const q of[tb,tb-xb,tb-ub,tb+ub-xb]){p.beginPath();p.moveTo(0,q);p.lineTo(w,q);p.stroke()}
+  p.fillStyle='#c9cede';p.textAlign='center';p.fillText(v.b?buyuk(x):x,w/2,tb)};zemin();document.fonts?.load('400 40px Andika','aşğ').then(zemin).catch(()=>{});
+ const g=c.getContext('2d');g.strokeStyle='#D93A2B';g.fillStyle='#D93A2B';g.lineWidth=Math.max(9,y*.035);g.lineCap=g.lineJoin='round';let s=null;
+ const yer=z=>{const b=c.getBoundingClientRect();return[z.clientX-b.left,z.clientY-b.top]};
+ c.onpointerdown=z=>{try{c.setPointerCapture(z.pointerId)}catch{}s=yer(z);g.beginPath();g.arc(...s,g.lineWidth/2,0,7);g.fill()};
+ c.onpointermove=z=>{if(!s)return;const n=yer(z);g.beginPath();g.moveTo(...s);g.lineTo(...n);g.stroke();s=n};c.onpointerup=c.onpointercancel=()=>s=null;
+ $('#sil').onclick=()=>g.clearRect(0,0,w,y);$('#bk').onclick=()=>{v.b=!v.b;this.ciz(e,v)};$('#snr').onclick=()=>{v.i++;tin(true);this.ciz(e,v)}}},
+{id:'harf-avi',ad:'Harf Avı',acik:'Aynı harfin hepsini bul.',renk:'#0A7D78',turlu:1,
+ sahne:'<i class="kare">n</i><i class="kare sari">a</i><i class="kare sari">A</i>',
+ hazirla:()=>karis([...GRUPLAR[grup].harf,...harfler()].filter((x,i,a)=>a.indexOf(x)===i)).slice(0,6),
+ ciz(e,x){let k=5;const d=harfler().filter(y=>y!==x),b=y=>y!=='ğ'&&Math.random()<.35?buyuk(y):y,t=karis([...Array(5)].map(()=>[x,b(x)]).concat([...Array(13)].map(()=>{const y=rast(d);return[y,b(y)]})));
+ e.innerHTML=`<p class="yonerge"><span class="yuva dolu" style="display:inline-grid;margin-right:12px">${x}</span> harfini 5 kez bul. Kalan: <b id="kln">5</b></p><div class="av">${t.map(([y,z])=>`<button type="button" class="tas" data-h="${y}">${z}</button>`).join('')}</div>`;harfSoyle(x);
+ e.querySelectorAll('[data-h]').forEach(q=>q.onclick=()=>{if(q.classList.contains('dogru')||!k)return;if(q.dataset.h!==x)return yanlis(q);q.classList.add('dogru');tin(true);$('#kln').textContent=--k;if(!k)bitti(900)})}},
+{id:'hece-balonlari',ad:'Hece Balonları',acik:'Söylenen heceyi bul, balonunu patlat.',renk:'#C42A78',turlu:1,genis:1,
+ sahne:'<i class="balon" style="--b:#1B57C4">ta</i><i class="balon" style="--b:#D93A2B">el</i><i class="balon" style="--b:#6A3FC0">ne</i><i class="balon" style="--b:#0A7D78">la</i>',
+ hazirla:()=>karis(heceler()).slice(0,8),
+ ciz(e,x){const hep=heceler(),ters=[...x].reverse().join(''),s=karis([x,...(hep.includes(ters)?[ters]:[]),...farkli(hep.filter(q=>q!==ters),6,x)].slice(0,6)),r=GRUPLAR.map(g=>g.renk),dar=innerWidth<640,sesli=trSes&&!sessiz;
+ e.innerHTML=`<p class="yonerge">${sesli?'Dinlediğin heceyi patlat.':'Büyük harfle yazılan heceyi patlat.'}</p><div class="sira">${sesli?dinle:''}<span class="yuva dolu" id="hedef">${sesli?'?':buyuk(x)}</span></div><div class="gok">${s.map((y,i)=>{const n=dar?3:6;return`<button type="button" class="balon" data-s="${y}" style="--b:${r[i%5]};left:${(i%n)*(100/n)+(dar?3:2)}%;top:${dar?(i/3|0)*50+4:i%2*32+8}%;animation-delay:-${i*.7}s">${y}</button>`}).join('')}</div>`;
+ const d=()=>soyle(x);if(sesli){e.querySelector('[data-dinle]').onclick=d;sonra(d,250);$('#hedef').onclick=()=>$('#hedef').textContent=buyuk(x)}
+ secenek(e,x,b=>{b.classList.add('patla');$('#hedef').textContent=x})}},
+{id:'hece-makinesi',ad:'Hece Makinesi',acik:'İki harfi birleştir, heceni oku.',renk:'#6A3FC0',genis:1,
+ sahne:'<i class="kare">l</i><i class="kare sari">a</i><i class="kare" style="background:#0000;color:#fff">=</i><i class="kare">la</i>',
+ hazirla:()=>({s:'t',u:'a',t:false}),ciz(e,v){const h=harfler(),z=h.filter(x=>!UNLU.includes(x)),u=h.filter(x=>UNLU.includes(x));if(!h.includes(v.s))v.s=z[0];if(!h.includes(v.u))v.u=u[0];
+ const hc=v.t?v.u+v.s:v.s+v.u,b=kelimeler.filter(k=>k.grup<=grup&&k.h.includes(hc)).slice(0,4),t=(l,q)=>l.map(x=>`<button type="button" class="tas ${x===v[q]?'secili':''}" data-q="${q}" data-x="${x}">${x}</button>`).join('');
+ e.innerHTML=`<div class="makine"><button type="button" class="tas" id="hece" aria-label="${hc} hecesini dinle">${hc}</button><button type="button" class="dugme" id="cevir">Yer değiştir</button></div>
+ <p class="ipucu">${b.length?b.map(k=>(k.simge?kac(k.simge)+' ':'')+kac(k.h.join('-'))).join('&emsp;'):'&nbsp;'}</p><div class="sira kucuk">${t(u,'u')}</div><div class="sira kucuk">${t(z,'s')}</div>`;
+ const y=()=>{this.ciz(e,v);soyle(v.t?v.u+v.s:v.s+v.u)};$('#hece').onclick=()=>soyle(hc);$('#cevir').onclick=()=>{v.t=!v.t;y();$('#cevir').focus()};e.querySelectorAll('[data-q]').forEach(q=>q.onclick=()=>{v[q.dataset.q]=q.dataset.x;y()})}},
+{id:'kelime-kur',ad:'Kelime Kur',acik:'Heceleri sırala, kelimeyi tamamla.',renk:'#1B57C4',turlu:1,
+ sahne:'<i class="kare">el</i><i class="kare bos">ma</i>',hazirla:()=>kelimeSec(8),
+ ciz(e,k){const p=k.h.length>1?k.h:[...k.k];let n=0;
+ e.innerHTML=`<p class="yonerge">${k.h.length>1?'Heceleri':'Harfleri'} sırayla seç.</p><div class="buyuk-resim">${resim(k)}</div><div class="sira">${p.map(()=>'<span class="yuva"></span>').join('')}</div><div class="sira">${karis(p).map(x=>`<button type="button" class="tas" data-p="${kac(x)}">${kac(x)}</button>`).join('')}</div>`;
+ e.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(n>=p.length)return;if(b.dataset.p!==p[n])return yanlis(b);const y=e.querySelectorAll('.yuva')[n++];y.textContent=b.dataset.p;y.classList.add('dolu');b.classList.add('gitti');tin(true);if(n===p.length){soyle(k.k);bitti(1600)}else soyle(k.h.length>1?b.dataset.p:'')})}},
+{id:'resim-kelime',ad:'Resmi Oku',acik:'Resme bak, doğru kelimeyi seç.',renk:'#D93A2B',turlu:1,
+ sahne:'<i class="kare sari">🌷</i><i class="kare">lale</i>',hazirla:()=>kelimeSec(8),
+ ciz(e,k){const s=karis([k.k,...farkli(kelimeler.filter(x=>x.grup<=grup).map(x=>x.k),3,k.k)]);
+ e.innerHTML=`<p class="yonerge">Resimdeki hangisi?</p><div class="buyuk-resim">${resim(k)}</div><div class="sira">${s.map(x=>`<button type="button" class="tas" data-s="${kac(x)}">${kac(x)}</button>`).join('')}</div>`;secenek(e,k.k,()=>soyle(k.k))}},
+{id:'eksik-harf',ad:'Eksik Harf',acik:'Kelimenin kayıp harfini bul.',renk:'#C42A78',turlu:1,
+ sahne:'<i class="kare">k</i><i class="kare bos">?</i><i class="kare">r</i>',hazirla:()=>kelimeSec(8),
+ ciz(e,k){const a=[...k.k],i=Math.random()*a.length|0,s=karis([a[i],...farkli(harfler().filter(h=>UNLU.includes(h)===UNLU.includes(a[i])),2,a[i])]);
+ e.innerHTML=`<p class="yonerge">Hangi harf eksik?</p><div class="buyuk-resim">${resim(k)}</div><div class="sira" style="gap:6px">${a.map((x,j)=>`<span class="yuva ${j===i?'':'dolu'}" style="min-width:58px;padding-inline:10px">${j===i?'?':x}</span>`).join('')}</div><div class="sira">${s.map(x=>`<button type="button" class="tas" data-s="${x}">${x}</button>`).join('')}</div>`;
+ secenek(e,a[i],()=>{const y=e.querySelectorAll('.yuva')[i];y.textContent=a[i];y.classList.add('dolu');soyle(k.k)})}},
+{id:'hafiza',ad:'Hafıza Kartları',acik:'Resim ile kelimesini eşleştir.',renk:'#0A7D78',
+ sahne:'<i class="kare">🍋</i><i class="kare sari">?</i><i class="kare">?</i>',
+ hazirla:()=>kelimeSec(6),ciz(e,ks){let ac=[],kalan=ks.length,hata=0;const t=karis(ks.flatMap((k,i)=>[[i,'r'],[i,'k']]));
+ e.innerHTML=`<p class="yonerge">İki kart aç, resim ile kelimeyi eşleştir.</p><div class="hafiza">${t.map((_,i)=>`<button type="button" class="tas kapali" data-i="${i}" aria-label="Kapalı kart ${i+1}">?</button>`).join('')}</div>`;
+ const ka=b=>{b.className='tas kapali';b.textContent='?';b.setAttribute('aria-label','Kapalı kart '+(+b.dataset.i+1))};
+ e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(ac.length>1||!b.classList.contains('kapali'))return;const[n,q]=t[b.dataset.i],k=ks[n];b.classList.remove('kapali');b.removeAttribute('aria-label');if(q==='r'){b.classList.add('resimli');b.innerHTML=resim(k);b.setAttribute('aria-label','Resim: '+k.k)}else b.textContent=k.k;soyle(k.k);ac.push([b,n]);
+ if(ac.length===2){const[[x,m],[y,o]]=ac;if(m===o){x.classList.add('dogru');y.classList.add('dogru');tin(true);ac=[];if(!--kalan)sonra(()=>{O.el.innerHTML='';sonuc(Math.max(1,6-Math.max(0,hata-5)),6);O.el.querySelector('.sonuc p').textContent=hata+6+' hamlede bütün eşleri buldun.'},1300)}else{hata++;sonra(()=>{ka(x);ka(y);ac=[]},1200)}}})}}
+];

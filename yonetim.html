@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Öğretmen paneli | Zülfiye Öğretmen</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;connect-src 'self' https://api.github.com;img-src 'self' data: https:;base-uri 'none';form-action 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;800&display=swap"><link rel="stylesheet" href="stil.css"><link rel="stylesheet" href="yonetim.css"></head>
+<body>
+<header class="ust"><a class="marka" href="index.html"><b>Zülfiye Öğretmen</b><span>Öğretmen paneli</span></a><nav><a href="index.html">Siteyi gör</a></nav></header>
+<main class="ic panel">
+<p id="mesaj" role="status" hidden></p>
+<form id="kurulum" class="kutu" hidden>
+ <h1>İlk kurulum</h1><p>Bunu yalnızca bir kez yaparsın. Sonra her cihazda parolan yeterli olur.</p>
+ <ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub'da yeni anahtar sayfasını aç</a>.</li><li>Repository access bölümünde <b>Only select repositories</b> seç ve yalnızca bu sitenin deposunu işaretle.</li><li>Permissions bölümünde <b>Contents</b> iznini <b>Read and write</b> yap. Başka izin verme.</li><li>Anahtarı oluştur, kopyala ve aşağıya yapıştır.</li></ol>
+ <label>GitHub anahtarı<input id="kAnahtar" type="password" autocomplete="off" required></label>
+ <label>Panel parolası<input id="kParola" type="password" autocomplete="new-password" minlength="16" required><small>En az 16 karakter. Sana verilen parolayı kullan.</small></label>
+ <button class="dugme">Kurulumu bitir</button></form>
+<form id="giris" class="kutu" hidden><h1>Öğretmen girişi</h1><label>Parola<input id="gParola" type="password" autocomplete="current-password" required></label><button class="dugme">Giriş yap</button></form>
+<div id="panel" hidden>
+ <div class="sekmeler" role="group" aria-label="Bölümler"><button type="button" data-sek="mat" aria-pressed="true">Materyaller</button><button type="button" data-sek="kel" aria-pressed="false">Oyun kelimeleri</button><button type="button" id="cikis">Çıkış yap</button></div>
+ <div id="sekmat" class="ikili">
+  <form id="matForm" class="kutu"><h2 id="matBaslik">Materyal ekle</h2>
+   <label>Başlık<input id="mBaslik" maxlength="90" required></label>
+   <label>Kısa açıklama<textarea id="mAciklama" maxlength="220" rows="2"></textarea></label>
+   <div class="yan"><label>Tür<select id="mKat"></select></label><label>Harf grubu<select id="mGrup"></select></label></div>
+   <label>Dosya<input id="mDosya" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.docx,.pptx,.xlsx,.mp3,.mp4,.html"><small>PDF, resim, Word, PowerPoint, Excel, ses, video ya da HTML oyun. En çok 20 MB.</small></label>
+   <label>ya da bağlantı<input id="mAdres" type="url" placeholder="https://"><small>YouTube, Wordwall, Canva veya Drive adresi.</small></label>
+   <label>Kapak resmi (isteğe bağlı)<input id="mKapak" type="file" accept=".png,.jpg,.jpeg,.webp"></label>
+   <div class="sira sol"><button class="dugme" id="matKaydet">Yayınla</button><button class="dugme acik" type="button" id="matVazgec" hidden>Vazgeç</button></div></form>
+  <section><h2>Yayındakiler</h2><ul id="matListe" class="liste"></ul></section></div>
+ <div id="sekkel" class="ikili" hidden>
+  <form id="kelForm" class="kutu"><h2>Oyunlara kelime ekle</h2><p>Kelime; Kelime Kur, Resmi Oku, Eksik Harf ve Hafıza oyunlarına girer.</p>
+   <label>Heceleri tire ile ayır<input id="wKelime" placeholder="ka-lem" maxlength="40" autocapitalize="off" required></label>
+   <label>Emoji<input id="wSimge" maxlength="12" placeholder="✏️"><small>Windows'ta emoji için Win ve nokta tuşlarına bas.</small></label>
+   <label>ya da resim<input id="wResim" type="file" accept=".png,.jpg,.jpeg,.webp"></label><button class="dugme">Kelimeyi ekle</button></form>
+  <section><h2>Eklediğin kelimeler</h2><ul id="kelListe" class="liste"></ul></section></div>
+</div></main>
+<dialog id="onay"><h2>Silinsin mi?</h2><p id="onayMetin"></p><div class="sira"><button class="dugme acik" type="button" id="onayHayir">Vazgeç</button><button class="dugme tehlike" type="button" id="onayEvet">Sil</button></div></dialog>
+<script src="ayar.js"></script><script src="veri.js"></script><script src="yonetim.js"></script></body></html>
