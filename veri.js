@@ -12,7 +12,10 @@ const HAM=`an-ne 👩,ni-ne 👵,at 🐴,et 🥩,el ✋,la-le 🌷,at-let 🎽,a
 o-kul 🏫,ka-lem ✏️,el-ma 🍎,ar-mut 🍐,li-mon 🍋,i-nek 🐄,ko-a-la 🐨,kar ❄️,tren 🚂,ek-mek 🍞,ro-ket 🚀,ma-rul 🥬,kral 🤴,or-man 🌳,ku-tu 📦,mum 🕯️,ka-ra-te 🥋,kurt 🐺,til-ki 🦊,ki-lit 🔒,
 yıl-dız ⭐,a-yı 🐻,ay 🌙,su 💧,süt 🥛,ü-züm 🍇,muz 🍌,ki-raz 🍒,do-ma-tes 🍅,mı-sır 🌽,yu-mur-ta 🥚,sa-at ⏰,as-lan 🦁,yı-lan 🐍,ör-dek 🦆,ke-di 🐱,di-no-zor 🦖,de-niz 🌊,yu-nus 🐬,
 ba-lık 🐟,be-bek 👶,u-çak ✈️,gü-neş ☀️,çi-çek 🌸,ke-çi 🐐,çi-lek 🍓,ba-lon 🎈,bal 🍯,göz 👁️,gi-tar 🎸,ce-ket 🧥,ca-mi 🕌,bi-sik-let 🚲,şem-si-ye ☂️,gül 🌹,bu-lut ☁️,o-to-büs 🚌,a-ra-ba 🚗,ro-bot 🤖,kuş 🐦,
-top ⚽,ki-tap 📖,ev 🏠,pas-ta 🎂,fil 🐘,ha-vuç 🥕,a-ğaç 🌲,zü-ra-fa 🦒,pan-da 🐼,de-ve 🐫,pey-nir 🧀,kö-pek 🐶,sin-cap 🐿️,so-ğan 🧅,şap-ka 🧢,kap-lum-ba-ğa 🐢,pen-gu-en 🐧,he-li-kop-ter 🚁,yağ-mur 🌧️,ta-vuk 🐔,tav-şan 🐰,jim-nas-tik 🤸`;
+top ⚽,ki-tap 📖,ev 🏠,pas-ta 🎂,fil 🐘,ha-vuç 🥕,a-ğaç 🌲,zü-ra-fa 🦒,pan-da 🐼,de-ve 🐫,pey-nir 🧀,kö-pek 🐶,sin-cap 🐿️,so-ğan 🧅,şap-ka 🧢,kap-lum-ba-ğa 🐢,pen-gu-en 🐧,he-li-kop-ter 🚁,yağ-mur 🌧️,ta-vuk 🐔,tav-şan 🐰,jim-nas-tik 🤸,
+o-tel 🏨,not 📝,on 🔟,ok 🏹,a-rı 🐝,at-kı 🧣,tır 🚚,kü-tük 🪵,ö-küz 🐂,zil 🔔,kı-zak 🛷,a-yak 🦶,ya-tak 🛏️,a-na-nas 🍍,
+ge-mi 🚢,göm-lek 👔,don-dur-ma 🍦,diş 🦷,ka-şık 🥄,çan-ta 👜,cüz-dan 👛,ka-rın-ca 🐜,u-çurt-ma 🪁,ke-le-bek 🦋,ö-rüm-cek 🕷️,
+ha-ri-ta 🗺️,ho-roz 🐓,a-nah-tar 🔑,ka-pı 🚪,pat-lı-can 🍆,ço-rap 🧦,da-vul 🥁,iğ-ne 💉,ku-ğu 🦢,fa-re 🐭,fe-ner 🔦,zarf ✉️,je-ton 🪙,a-jan 🕵️`;
 const kucuk=s=>s.toLocaleLowerCase('tr-TR'), buyuk=s=>s.toLocaleUpperCase('tr-TR');
 function kelimeYap(metin,simge,resim){
  const h=kucuk(metin.trim()).split('-').map(x=>x.trim()).filter(Boolean),k=h.join('');

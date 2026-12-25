@@ -7,9 +7,7 @@ function kart(){const o=ornek(secili),i=GRUPLAR.findIndex(g=>g.harf.includes(sec
  veriEl.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===secili))}
 veriEl.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;secili=b.dataset.h;kart();harfSoyle(secili)};
 $('#harfKarti').onclick=()=>harfSoyle(secili);kart();
-function grupSec(i){grup=i;sakla('grup',i);$('#gruplar').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
-$('#gruplar').innerHTML=GRUPLAR.map((g,i)=>`<button type="button" style="--g:${g.renk}">${i?'+ ':''}${g.ad}</button>`).join('');
-$('#gruplar').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>grupSec(i));grupSec(grup);
+secici($('#gruplar'));
 $('#oyunIzgara').innerHTML=OYUNLAR.map(o=>`<a class="oyun ${o.genis?'genis':''}" href="#oyun-${o.id}" style="--g:${o.renk}"><div class="sahne" aria-hidden="true">${o.sahne}</div><div class="yazi"><b>${o.ad}</b><span>${o.acik}</span></div></a>`).join('');
 /* materyaller */
 let mats=[],kat='';
@@ -24,6 +22,6 @@ $('#suzgec').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kat=b
 $('#ara').oninput=matCiz;matCiz();
 const veriHazir=fetch('materyaller.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{mats=v.materyaller||[];kelimeler=[...(v.kelimeler||[]).map(x=>kelimeYap(x.kelime,x.simge,guvenliAdres(x.resim))).filter(Boolean),...KELIMELER];matCiz()}).catch(()=>{$('#matIzgara').innerHTML='<div class="yer"><b>Materyaller yüklenemedi</b>İnternet bağlantını denetleyip sayfayı yenile.</div>'});
 /* sayfa yönü */
-async function yon(){const o=OYUNLAR.find(o=>'#oyun-'+o.id===location.hash);if(o){await Promise.race([veriHazir,new Promise(r=>setTimeout(r,2500))]);if(location.hash==='#oyun-'+o.id)oyunAc(o);return}
- if(!$('#oyunEkrani').hidden){tur++;try{speechSynthesis.cancel()}catch{}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#oyunEkrani').hidden=true;$('#oyunEkrani').innerHTML='';$('#ana').hidden=false;document.title='Zülfiye Öğretmen';document.querySelector(location.hash||'#basla')?.scrollIntoView({behavior:'instant'})}}
+async function yon(){const o=OYUNLAR.find(o=>'#oyun-'+o.id===location.hash);if(o){await Promise.race([Promise.all([veriHazir,/^hece|kur$/.test(o.id)?sesYukle('hece'):0]),new Promise(r=>setTimeout(r,4000))]);if(location.hash==='#oyun-'+o.id)oyunAc(o);return}
+ if(!$('#oyunEkrani').hidden){tur++;sus();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#oyunEkrani').hidden=true;$('#oyunEkrani').innerHTML='';$('#ana').hidden=false;document.title='Zülfiye Öğretmen';document.querySelector(location.hash||'#basla')?.scrollIntoView({behavior:'instant'})}}
 addEventListener('hashchange',yon);yon();
