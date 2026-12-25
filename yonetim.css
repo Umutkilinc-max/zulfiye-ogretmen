@@ -9,3 +9,9 @@ input,select,textarea{width:100%;min-height:48px;border:2px solid var(--mur);bor
 #mesaj{position:sticky;top:8px;z-index:5;background:#24743a;color:#fff;border-radius:14px;padding:12px 18px;margin-bottom:20px;font-weight:700}#mesaj.hata{background:#a82417}#mesaj.is{background:var(--mavi)}
 dialog{border:0;border-radius:22px;padding:28px;max-width:420px;color:var(--mur)}dialog::backdrop{background:#1d2350b0}dialog p{margin:12px 0 22px}
 @media(max-width:800px){.ikili{grid-template-columns:minmax(0,1fr)}}
+.kayit{justify-items:center;text-align:center}.kayit h2{margin:0}.kayit p{margin:0;min-height:1.6em}.kayit .dugme:disabled{opacity:.45}
+.soylenecek{font:400 clamp(64px,11vw,112px)/1.25 var(--harf);background:#fff;border-radius:18px;width:100%;min-height:1.6em;padding:6px 12px 14px;overflow-wrap:anywhere}.soylenecek.uzun{font-size:44px;padding-block:28px}
+#rKayit{min-width:220px;min-height:64px;font-size:22px}#rKayit.kayitta{animation:nabiz 1s infinite alternate}@keyframes nabiz{to{box-shadow:0 0 0 10px #d93a2b44}}@media(prefers-reduced-motion:reduce){#rKayit.kayitta{animation:none}}
+.sesler{display:flex;flex-wrap:wrap;gap:8px}.sesler button{min-height:52px;min-width:58px;border:2px solid #c9cddd;border-radius:12px;background:#fff;font:400 23px/1.2 var(--harf);padding:2px 12px 6px}.sesler .benim{border-color:#24743a;background:#dff3e4}.sesler .bekler{border-color:#b06a00;background:#ffe9bf}.sesler button[aria-pressed=true]{outline:3px solid var(--mur);outline-offset:1px}
+.aciklama{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px;margin:16px 0}.nokta{width:16px;height:16px;border-radius:5px;border:2px solid #c9cddd;background:#fff;margin-right:-8px}.nokta.benim{border-color:#24743a;background:#dff3e4}.nokta.bekler{border-color:#b06a00;background:#ffe9bf}
+@media(max-width:800px){#sekses .kayit{position:static}}

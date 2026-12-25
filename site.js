@@ -5,7 +5,7 @@ let secili='a';
 function kart(){const o=ornek(secili),i=GRUPLAR.findIndex(g=>g.harf.includes(secili)),k=$('#harfKarti');k.style.setProperty('--g',GRUPLAR[i].renk);
  k.innerHTML=`<span class="iri">${secili==='ğ'?'':buyuk(secili)+' '}${secili}</span><span class="res" aria-hidden="true">${o.simge}</span><span class="kel">${o.k}</span>${ik('ses',34)}`;
  veriEl.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===secili))}
-veriEl.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;secili=b.dataset.h;kart();harfSoyle(secili)};
+veriEl.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;secili=b.dataset.h;kart();harfSoyle(secili);$('#basla2').textContent=secili+' harfiyle oyna';$('#basla2').onclick=()=>secimYap([secili])};
 $('#harfKarti').onclick=()=>harfSoyle(secili);kart();
 secici($('#gruplar'));
 $('#oyunIzgara').innerHTML=OYUNLAR.map(o=>`<a class="oyun ${o.genis?'genis':''}" href="#oyun-${o.id}" style="--g:${o.renk}"><div class="sahne" aria-hidden="true">${o.sahne}</div><div class="yazi"><b>${o.ad}</b><span>${o.acik}</span></div></a>`).join('');

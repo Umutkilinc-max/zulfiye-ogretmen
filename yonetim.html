@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><title>Öğretmen paneli | Zülfiye Öğretmen</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;connect-src 'self' https://api.github.com;img-src 'self' data: https:;base-uri 'none';form-action 'none'">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;800&display=swap"><link rel="stylesheet" href="stil.css?v=3"><link rel="stylesheet" href="yonetim.css"></head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com;connect-src 'self' https://api.github.com;img-src 'self' data: https:;media-src 'self' data: blob:;base-uri 'none';form-action 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;800&display=swap"><link rel="stylesheet" href="stil.css?v=4"><link rel="stylesheet" href="yonetim.css?v=4"></head>
 <body>
 <header class="ust"><a class="marka" href="index.html"><b>Zülfiye Öğretmen</b><span>Öğretmen paneli</span></a><nav><a href="index.html">Siteyi gör</a></nav></header>
 <main class="ic panel">
@@ -14,7 +14,7 @@
  <button class="dugme">Kurulumu bitir</button></form>
 <form id="giris" class="kutu" hidden><h1>Öğretmen girişi</h1><label>Parola<input id="gParola" type="password" autocomplete="current-password" required></label><button class="dugme">Giriş yap</button></form>
 <div id="panel" hidden>
- <div class="sekmeler" role="group" aria-label="Bölümler"><button type="button" data-sek="mat" aria-pressed="true">Materyaller</button><button type="button" data-sek="kel" aria-pressed="false">Oyun kelimeleri</button><button type="button" id="cikis">Çıkış yap</button></div>
+ <div class="sekmeler" role="group" aria-label="Bölümler"><button type="button" data-sek="mat" aria-pressed="true">Materyaller</button><button type="button" data-sek="kel" aria-pressed="false">Oyun kelimeleri</button><button type="button" data-sek="ses" aria-pressed="false">Ses kaydı</button><button type="button" id="cikis">Çıkış yap</button></div>
  <div id="sekmat" class="ikili">
   <form id="matForm" class="kutu"><h2 id="matBaslik">Materyal ekle</h2>
    <label>Başlık<input id="mBaslik" maxlength="90" required></label>
@@ -31,6 +31,16 @@
    <label>Emoji<input id="wSimge" maxlength="12" placeholder="✏️"><small>Windows'ta emoji için Win ve nokta tuşlarına bas.</small></label>
    <label>ya da resim<input id="wResim" type="file" accept=".png,.jpg,.jpeg,.webp"></label><button class="dugme">Kelimeyi ekle</button></form>
   <section><h2>Eklediğin kelimeler</h2><ul id="kelListe" class="liste"></ul></section></div>
+ <div id="sekses" class="ikili" hidden>
+  <section class="kutu kayit"><h2>Kendi sesinle kaydet</h2>
+   <div class="soylenecek" id="rMetin" aria-live="polite"></div><p id="rDurum"></p>
+   <button type="button" class="dugme tehlike" id="rKayit">Kaydet</button>
+   <div class="sira"><button type="button" class="dugme acik" id="rDinle">Dinle</button><button type="button" class="dugme acik" id="rSil">Kaydımı sil</button></div>
+   <div class="sira"><button type="button" class="dugme acik" id="rOnce">Önceki</button><button type="button" class="dugme acik" id="rSonra">Sonraki</button></div>
+   <button type="button" class="dugme" id="rYayin" disabled>Kayıtları yayınla</button>
+   <small>Kaydet'e bas, söyle, Bitir'e bas. Baştaki ve sondaki sessizlik kendiliğinden kesilir. Kayıtlar yayınladığında siteye geçer ve herkese açık olur.</small></section>
+  <section><div class="yan"><label>Ne kaydedeceksin?<select id="rTur"><option value="harf">Harf sesleri</option><option value="hece">Heceler</option><option value="kelime">Kelimeler</option><option value="soz">Övgü sözleri</option></select></label><label id="rHarfKutu">Harf<select id="rHarf"></select></label></div>
+   <p class="aciklama"><i class="nokta benim"></i>Senin sesin <i class="nokta bekler"></i>Yayınlanmayı bekliyor <i class="nokta"></i>Hazır ses</p><div id="rListe" class="sesler"></div></section></div>
 </div></main>
 <dialog id="onay"><h2>Silinsin mi?</h2><p id="onayMetin"></p><div class="sira"><button class="dugme acik" type="button" id="onayHayir">Vazgeç</button><button class="dugme tehlike" type="button" id="onayEvet">Sil</button></div></dialog>
-<script src="ayar.js"></script><script src="veri.js"></script><script src="yonetim.js"></script></body></html>
+<script src="ayar.js?v=4"></script><script src="veri.js?v=4"></script><script src="yonetim.js?v=4"></script><script src="kayit.js?v=4"></script></body></html>

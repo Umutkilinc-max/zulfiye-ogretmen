@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><title>Çalışma kâğıdı | Zülfiye Öğretmen</title><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;800&display=swap"><link rel="stylesheet" href="stil.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;800&display=swap"><link rel="stylesheet" href="stil.css?v=4">
 <style>body{background:var(--sari)}.kumanda{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:18px}
 .kumanda select{height:52px;border-radius:14px;border:0;padding:0 14px;font-weight:700;background:#fff}
 .kagit{background:#fff;max-width:210mm;margin:0 auto 32px;padding:12mm clamp(12px,4vw,14mm)}.kagit h1{font-size:28px}.ust-bilgi{display:flex;flex-wrap:wrap;gap:8px 32px;margin:12px 0 18px}
@@ -8,7 +8,7 @@
 .kelimeler{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font:400 22px var(--harf);margin-top:10px}.kelimeler span{white-space:nowrap}.kagit h2{font-size:22px}.kagit footer{background:none;color:inherit;font-size:14px;padding:16px 0 0}
 @media print{.kumanda{display:none}body{background:#fff}.kagit{margin:0;padding:0;max-width:none}.satir{break-inside:avoid}h2,.heceler,.kelimeler{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:A4;margin:12mm}}</style></head>
 <body><div class="kumanda"><label for="g">Harf</label><select id="g"></select><button class="dugme" type="button" onclick="print()">Yazdır</button><a class="dugme acik" href="index.html#materyaller">Siteye dön</a></div>
-<main class="kagit" id="k"></main><script src="veri.js?v=3"></script><script src="harfler.js?v=3"></script><script>
+<main class="kagit" id="k"></main><script src="veri.js?v=4"></script><script src="harfler.js?v=4"></script><script>
 const s=document.getElementById('g');s.innerHTML=GRUPLAR.map((g,i)=>`<optgroup label="${g.ad}"><option value="${i}">${g.ad} (hepsi)</option>${g.harf.map(h=>`<option value="${h}">${h} harfi</option>`).join('')}</optgroup>`).join('');
 // 10 birim = 1 mm: satır 1 cm, satır arası 1 cm (MEB ölçüsü)
 function satir(h){const B=h==='ğ'?'Ğ':buyuk(h);let x=16,s=harfCizgi(B,x,'#1D2350');x+=Math.max(HARF[B][0]+28,52);s+=harfCizgi(h,x,'#1D2350');x+=HARF[h][0]+36;for(let i=0;x+Math.max(HARF[B][0],HARF[h][0])<1810;i++){const y=i%2?h:B;s+=harfCizgi(y,x,'#a9afc6','stroke-dasharray="1 13"');x+=Math.max(HARF[y][0]+28,62)+(i%2?16:0)}return`<svg class="satir" viewBox="0 -50 1820 200" role="img" aria-label="${B} ${h} yazma satırı">${yaziSatiri(1,1818)}${s}</svg>`}

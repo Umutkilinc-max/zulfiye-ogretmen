@@ -10,7 +10,8 @@ const b64=b=>{let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(..
 const coz64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
 const metin64=s=>b64(new TextEncoder().encode(s));
 /* GitHub */
-async function gh(yol,sec={},key=anahtar){let r;try{r=await fetch(`${API}/repos/${DEPO.owner}/${DEPO.repo}/contents/${yol}`+(sec.method?'':`?ref=${DEPO.branch}&t=${Date.now()}`),{...sec,cache:'no-store',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json'}})}catch{throw Error('GitHub ile bağlantı kurulamadı. İnterneti denetleyip yeniden dene.')}
+const gh=(yol,sec={},key=anahtar)=>api('contents/'+yol+(sec.method?'':'?ref='+DEPO.branch),sec,key);
+async function api(yol,sec={},key=anahtar){let r;try{r=await fetch(`${API}/repos/${DEPO.owner}/${DEPO.repo}/${yol}`+(sec.method?'':(yol.includes('?')?'&':'?')+'t='+Date.now()),{...sec,cache:'no-store',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json'}})}catch{throw Error('GitHub ile bağlantı kurulamadı. İnterneti denetleyip yeniden dene.')}
  if(r.ok)return r.json();const e=Error(r.status===401?'GitHub anahtarının süresi dolmuş ya da anahtar geçersiz.':r.status===403||r.status===404&&sec.method?'Anahtarın bu depoya yazma izni yok. Contents iznini Read and write yap.':r.status===404?'Dosya depoda bulunamadı: '+yol:'GitHub hata verdi ('+r.status+'). Yeniden dene.');e.kod=r.status;throw e}
 const yaz=(yol,icerik,not,sha,key)=>gh(yol,{method:'PUT',body:JSON.stringify({message:not,content:icerik,branch:DEPO.branch,...(sha?{sha}:{})})},key);
 async function oku(key){const d=await gh(VERI,{},key);return{sha:d.sha,v:JSON.parse(new TextDecoder().decode(coz64(d.content)))}}
@@ -58,5 +59,5 @@ $('#matForm').onsubmit=e=>{e.preventDefault();const eski=duzenlenen;is(async()=>
 $('#kelForm').onsubmit=e=>{e.preventDefault();is(async()=>{const r=$('#wResim').files[0],simge=$('#wSimge').value.trim(),k=kelimeYap($('#wKelime').value,simge);
  if(!k)throw Error('Kelimede yalnızca Türk alfabesindeki harfler ve tire olabilir.');if(!k.h.every(h=>[...h].filter(c=>UNLU.includes(c)).length===1))throw Error('Her hecede bir ünlü olmalı. Örnek: ka-lem');if(!simge&&!r)throw Error('Bir emoji yaz ya da resim seç.');
  const y={id:Date.now().toString(36),kelime:k.h.join('-'),simge:r?'':simge,resim:r?await dosyaYukle(r,'resim/'):''};await degistir(v=>v.kelimeler.unshift(y),'Kelime eklendi: '+k.k);e.target.reset();mesaj('"'+k.k+'" oyunlara eklendi.'+YAYIN)},e.submitter)};
-document.querySelectorAll('[data-sek]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-sek]').forEach(x=>{x.setAttribute('aria-pressed',x===b);$('#sek'+x.dataset.sek).hidden=x!==b})});
+document.querySelectorAll('[data-sek]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-sek]').forEach(x=>{x.setAttribute('aria-pressed',x===b);$('#sek'+x.dataset.sek).hidden=x!==b});if(b.dataset.sek==='ses')sesAc()});
 fetch(ANAHTAR+'?t='+Date.now(),{cache:'no-store'}).then(async r=>{if(r.status===404){$('#kurulum').hidden=false;return}if(!r.ok)throw 0;kasa=await r.json();$('#giris').hidden=false}).catch(()=>mesaj('Panel yüklenemedi. Sayfayı yenile.','hata'));

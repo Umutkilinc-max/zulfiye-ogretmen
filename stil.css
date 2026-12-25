@@ -29,7 +29,7 @@ nav{display:flex;gap:4px}nav a{padding:10px 14px;min-height:44px;border-radius:1
 h1{font-size:clamp(36px,5vw,60px);max-width:13em}
 .soz p{font-size:19px;max-width:32em;margin:16px 0 24px}
 .harf-karti{border:0;background:#fff;border-radius:28px;padding:18px 22px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;text-align:left;box-shadow:0 8px 0 #d99c00;transform:rotate(1.5deg);max-width:420px;width:100%;justify-self:end}
-.harf-karti .iri{font:400 clamp(74px,9vw,116px)/1.15 var(--harf);color:var(--g);white-space:nowrap}
+.harf-karti .iri{font:400 clamp(74px,9vw,116px)/1.38 var(--harf);color:var(--g);white-space:nowrap}
 .harf-karti .res{font-size:clamp(56px,6vw,80px);line-height:1}
 .harf-karti .kel{font:400 28px/1.2 var(--harf)}.harf-karti svg{justify-self:center;color:var(--g)}
 .manzara{position:relative;background:radial-gradient(60% 120px at 18% 100%,#57b266 98%,#0000),radial-gradient(45% 170px at 72% 100%,#4aa65a 98%,#0000)}
@@ -113,7 +113,7 @@ footer{background:var(--mur);color:#fff;padding:22px 0}footer .ic{display:flex;f
 .makine{display:flex;align-items:center;justify-content:center;gap:14px}.makine .tas{min-width:clamp(92px,17vw,150px);min-height:clamp(100px,19vh,150px);font-size:clamp(56px,9vw,92px)}
 .kucuk .tas{min-width:58px;min-height:58px;padding:2px 12px 8px;font-size:29px}
 .ipucu{min-height:32px;font-size:20px;font-weight:700}
-.kart{border:0;background:#fff;border-radius:28px;padding:20px 40px;box-shadow:0 8px 0 #d99c00}.kart .iri{font:400 clamp(100px,21vh,200px)/1.15 var(--harf);color:var(--g);display:block}.kart .alt{font:400 38px/1.2 var(--harf)}
+.kart{border:0;background:#fff;border-radius:28px;padding:20px 40px;box-shadow:0 8px 0 #d99c00}.kart .iri{font:400 clamp(100px,21vh,200px)/1.42 var(--harf);color:var(--g);display:block}.kart .alt{font:400 38px/1.2 var(--harf)}
 .sonuc h3{font-size:clamp(36px,5vw,56px);margin-bottom:12px}
 .yildizlar{display:flex;gap:10px;justify-content:center;color:var(--kir)}.yildizlar svg{width:84px;height:84px}.yildizlar .sonuk{color:#e3a800}
 @media(max-width:960px){.oyun-izgara{grid-template-columns:repeat(2,minmax(0,1fr))}.mat-izgara{grid-template-columns:repeat(2,minmax(0,1fr))}}

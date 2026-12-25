@@ -7,20 +7,23 @@ const IK={ses:'<path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path d="M17 8
 const ik=(n,b=26)=>`<svg width="${b}" height="${b}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IK[n]}</svg>`;
 /* ses: kelime ve heceler hazır Türkçe kayıtlardan çalınır, cihazın sesi yalnızca panelden eklenen kelimeler içindir; kaydı olmayan hece sessiz geçilir */
 let sessiz=sakla('sessiz')==='1',actx,calma=0;
-const SES={},sesYukle=ad=>sesYukle[ad]??=fetch('ses-'+ad+'.json?v=3').then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{Object.assign(SES,v)}).catch(()=>{delete sesYukle[ad]});
+const SES={},sesYukle=ad=>sesYukle[ad]??=fetch('ses-'+ad+'.json?v=4').then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{Object.assign(SES,v)}).catch(()=>{delete sesYukle[ad]});
 sesYukle('kelime');
+/* öğretmenin panelden kaydettiği sesler hazır seslerin önüne geçer */
+const OGR={},ogrHazir=fetch('sesler.json?t='+Date.now()).then(r=>r.ok?r.json():{}).then(v=>{for(const k in v)if(/^sesler\/[\w-]+\.wav$/.test(v[k]))OGR[k]=v[k]}).catch(()=>{});
+const sesVar=m=>OGR[m]||SES[m];
 const calar=new Audio();
 /* iPad ve iPhone, sesi ancak ilk dokunuşta açılan oynatıcıdan sonradan çalabilir */
 addEventListener('pointerup',()=>{if(calar.src)return;calar.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';calar.play().catch(()=>{})},{once:true,capture:true});
 function sus(){calma++;calar.pause();try{speechSynthesis.cancel()}catch{}}
 function cihazSesi(m){try{const v=speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang));if(!v)return;const u=new SpeechSynthesisUtterance(m);u.lang='tr-TR';u.voice=v;u.rate=.8;speechSynthesis.speak(u)}catch{}}
-async function soyle(...liste){if(sessiz)return;sus();const c=calma;if(!SES[liste[0]])await Promise.race([sesYukle('kelime'),new Promise(r=>setTimeout(r,1500))]);
- for(const m of liste.filter(Boolean)){if(c!==calma)return;if(!SES[m]){if(kelimeler.some(k=>k.k===m)&&!KELIMELER.some(k=>k.k===m))cihazSesi(m);continue}
-  calar.src='data:audio/mpeg;base64,'+SES[m];await new Promise(r=>{calar.onended=calar.onerror=r;calar.play().catch(r)})}}
+async function soyle(...liste){if(sessiz)return;sus();const c=calma;await Promise.race([Promise.all([sesYukle('kelime'),ogrHazir,liste.some(m=>m?.length>1&&!sesVar(m))?sesYukle('hece'):0]),new Promise(r=>setTimeout(r,3000))]);if(c!==calma)return;
+ for(const m of liste.filter(Boolean)){if(c!==calma)return;if(!sesVar(m)){if(kelimeler.some(k=>k.k===m)&&!KELIMELER.some(k=>k.k===m))cihazSesi(m);continue}
+  calar.src=OGR[m]||'data:audio/mpeg;base64,'+SES[m];await new Promise(r=>{calar.onended=calar.onerror=r;calar.play().catch(r)})}}
 function tin(iyi){if(sessiz)return;try{actx??=new (window.AudioContext||webkitAudioContext)();actx.resume();(iyi?[523,784]:[220]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.24)})}catch{}}
-/* Ünsüz tek başına "te, ke" diye okunmasın diye örnek kelime söylenir. */
+/* Ünsüz tek başına "te, ke" diye okunmasın diye hazır seste yalnızca örnek kelime söylenir; öğretmen harfin sesini kaydettiyse önce o çalar. */
 const ornek=h=>{const [a,s]=ORNEK[h].split(' ');return{k:a.replaceAll('-',''),simge:s}};
-const harfSoyle=h=>UNLU.includes(h)?soyle(h,ornek(h).k):soyle(ornek(h).k);
+const harfSoyle=h=>soyle(h,ornek(h).k);
 /* harf seçimi: öğretmen bir grubu ya da tek tek harfleri seçer */
 const SIRA=GRUPLAR.flatMap(g=>g.harf);let kelimeler=KELIMELER;
 const sirala=l=>SIRA.filter(h=>l.includes(h));
@@ -104,7 +107,7 @@ const OYUNLAR=[
 {id:'hece-balonlari',ad:'Hece Balonları',acik:'Söylenen heceyi bul, balonunu patlat.',renk:'#C42A78',turlu:1,genis:1,
  sahne:'<i class="balon" style="--b:#1B57C4">ta</i><i class="balon" style="--b:#D93A2B">el</i><i class="balon" style="--b:#6A3FC0">ne</i><i class="balon" style="--b:#0A7D78">la</i>',
  hazirla:()=>karis(heceler().filter(secili1)).slice(0,8),
- ciz(e,x){const hep=heceler(),ters=[...x].reverse().join(''),s=karis([x,...(hep.includes(ters)?[ters]:[]),...farkli(hep.filter(q=>q!==ters),6,x)].slice(0,6)),r=GRUPLAR.map(g=>g.renk),dar=innerWidth<640,sesli=SES[x]&&!sessiz;
+ ciz(e,x){const hep=heceler(),ters=[...x].reverse().join(''),s=karis([x,...(hep.includes(ters)?[ters]:[]),...farkli(hep.filter(q=>q!==ters),6,x)].slice(0,6)),r=GRUPLAR.map(g=>g.renk),dar=innerWidth<640,sesli=sesVar(x)&&!sessiz;
  e.innerHTML=`<p class="yonerge">${sesli?'Dinlediğin heceyi patlat.':'Büyük harfle yazılan heceyi patlat.'}</p><div class="sira">${sesli?dinle:''}<span class="yuva dolu" id="hedef">${sesli?'?':buyuk(x)}</span></div><div class="gok">${s.map((y,i)=>{const n=dar?3:6;return`<button type="button" class="balon" data-s="${y}" style="--b:${r[i%5]};left:${(i%n)*(100/n)+(dar?3:2)}%;top:${dar?(i/3|0)*50+4:i%2*32+8}%;animation-delay:-${i*.7}s">${y}</button>`}).join('')}</div>`;
  const d=()=>soyle(x);if(sesli){e.querySelector('[data-dinle]').onclick=d;sonra(d,250);$('#hedef').onclick=()=>$('#hedef').textContent=buyuk(x)}
  secenek(e,x,b=>{b.classList.add('patla');$('#hedef').textContent=x})}},
